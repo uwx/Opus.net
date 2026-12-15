@@ -60,5 +60,5 @@ runs:
         return 0;
         EOF3
         VERSION_VALUE="${VERSION:?VERSION env must be set by the caller job}"
-        dotnet add package Opus.Net --version "$VERSION_VALUE"
+        dotnet add package OpusCodec --version "$VERSION_VALUE"
         dotnet run -c Release -r "$RID"

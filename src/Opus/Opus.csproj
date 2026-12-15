@@ -3,7 +3,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Description>.NET bindings for libopus (https://github.com/xiph/opus): interactive audio codec. P/Invoke bindings generated with ClangSharpPInvokeGenerator, native libraries built per-RID in CI.</Description>
-    <PackageId>Opus.Net</PackageId>
+    <PackageId>OpusCodec</PackageId>
     <!-- Distinct from the native opus.dll: on case-insensitive filesystems
          (Windows, default macOS) Opus.dll and opus.dll would collide
          when NuGet flattens package assets into the app output directory. -->
