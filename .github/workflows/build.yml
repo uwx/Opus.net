@@ -6,7 +6,7 @@ name: Build, pack and publish Opus
 # (OIDC, no stored API key) when a v* tag is pushed. See README.md.
 on:
   push:
-    branches: [main]
+    branches: [main, master]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
