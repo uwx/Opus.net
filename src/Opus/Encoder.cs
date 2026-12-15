@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Runtime.InteropServices;
 using Opus.Native;
 
@@ -134,8 +135,30 @@ public sealed unsafe class Encoder : IDisposable
         }
         catch (Exception)
         {
-            // WebAssembly: statically linked as __Internal (see buildTransitive targets).
-            return NativeLibrary.Load("__Internal");
+            // NativeLibrary.Load does not use deps.json probing on every
+            // platform, so also try next to this assembly (the usual layout
+            // for runtimes/<rid>/native assets flattened into the app output).
         }
+        string? dir = Path.GetDirectoryName(typeof(Encoder).Assembly.Location);
+        if (!string.IsNullOrEmpty(dir))
+        {
+            foreach (string name in new[] { "opus.dll", "libopus.so", "libopus.dylib" })
+            {
+                string path = Path.Combine(dir, name);
+                if (File.Exists(path))
+                {
+                    try
+                    {
+                        return NativeLibrary.Load(path);
+                    }
+                    catch (Exception)
+                    {
+                        // Try the next candidate.
+                    }
+                }
+            }
+        }
+        // WebAssembly: statically linked as __Internal (see buildTransitive targets).
+        return NativeLibrary.Load("__Internal");
     }
 }

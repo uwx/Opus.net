@@ -95,7 +95,7 @@ jobs:
             emcmake cmake -S src/native -B artifacts/build/browser-wasm -DCMAKE_BUILD_TYPE=Release -DRNNOISE_SHARED=OFF &&
             cmake --build artifacts/build/browser-wasm -j &&
             mkdir -p artifacts/native/browser-wasm/native &&
-            cp artifacts/build/browser-wasm/libopus.a artifacts/native/browser-wasm/native/'
+            cp artifacts/build/browser-wasm/opus/libopus.a artifacts/native/browser-wasm/native/'
 
       # The Emscripten container runs as the runner uid (--user above) so
       # artifacts/build stays writable by the host steps that follow.
@@ -115,7 +115,7 @@ jobs:
           cmake -S src/native -B artifacts/build/wasi-wasm -DCMAKE_TOOLCHAIN_FILE=/tmp/wasi-sdk/share/cmake/wasi-sdk.cmake -DWASI_SDK_PREFIX=/tmp/wasi-sdk -DCMAKE_BUILD_TYPE=Release -DRNNOISE_SHARED=OFF
           cmake --build artifacts/build/wasi-wasm -j
           mkdir -p artifacts/native/wasi-wasm/native
-          cp artifacts/build/wasi-wasm/libopus.a artifacts/native/wasi-wasm/native/
+          cp artifacts/build/wasi-wasm/opus/libopus.a artifacts/native/wasi-wasm/native/
 
       - name: Upload browser-wasm artifact
         uses: actions/upload-artifact@v4

@@ -28,7 +28,7 @@ cmake -S "$ROOT/src/native" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE="$CONFIGURATION" 
 cmake --build "$BUILD_DIR" --config "$CONFIGURATION" -j
 # Locate the built library (upstream builds under opus/ and multi-config
 # generators additionally nest it under Release/)
-LIB="$(find "$BUILD_DIR" -type f \( -name 'opus.dll' -o -name 'libopus.dylib' -o -name 'libopus.so' -o -name 'libopus.a' \) | head -n 1)"
+LIB="$(find -L "$BUILD_DIR" -type f \( -name 'opus.dll' -o -name 'libopus.dylib' -o -name 'libopus.so' -o -name 'libopus.a' \) | head -n 1)"
 if [ -z "$LIB" ]; then echo "built opus library not found under $BUILD_DIR" >&2; exit 1; fi
 cp "$LIB" "$OUT_DIR/$(basename "$LIB")"
 echo "Built $LIB -> $OUT_DIR/$(basename "$LIB")"
