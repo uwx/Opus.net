@@ -9,7 +9,7 @@ supported RID and shipped inside the NuGet package.
 ## Usage
 
 ```bash
-dotnet add package Opus
+dotnet add package Opus.Net
 ```
 
 ```csharp
