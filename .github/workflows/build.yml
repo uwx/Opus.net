@@ -42,7 +42,7 @@ jobs:
       - uses: ./.github/actions/build-native
         with:
           rid: win-arm64
-          cmake-args: '-A ARM64'
+          cmake-args: '-A ARM64 -DOPUS_DISABLE_INTRINSICS=ON'
 
   native-osx-x64:
     name: Native osx-x64
@@ -82,6 +82,9 @@ jobs:
       - uses: ./.github/actions/build-native
         with:
           rid: linux-arm64
+          # Intrinsics on ARM pull in dnn/arm RTCD sources that are not
+          # vendored (DNN features are disabled); scalar ARM is used instead.
+          cmake-args: '-DOPUS_DISABLE_INTRINSICS=ON'
 
   native-wasm:
     name: Native browser-wasm + wasi-wasm
@@ -92,7 +95,7 @@ jobs:
       - name: Build browser-wasm static library (Emscripten)
         run: |
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$GITHUB_WORKSPACE:/work" -w /work emscripten/emsdk:3.1.64 bash -c '
-            emcmake cmake -S src/native -B artifacts/build/browser-wasm -DCMAKE_BUILD_TYPE=Release -DRNNOISE_SHARED=OFF &&
+            emcmake cmake -S src/native -B artifacts/build/browser-wasm -DCMAKE_BUILD_TYPE=Release -DOPUS_SHARED=OFF &&
             cmake --build artifacts/build/browser-wasm -j &&
             mkdir -p artifacts/native/browser-wasm/native &&
             cp artifacts/build/browser-wasm/opus/libopus.a artifacts/native/browser-wasm/native/'
@@ -112,7 +115,7 @@ jobs:
           mkdir -p /tmp/cmake331
           tar -xzf /tmp/cmake331.tar.gz -C /tmp/cmake331 --strip-components=1
           export PATH="/tmp/cmake331/bin:$PATH"
-          cmake -S src/native -B artifacts/build/wasi-wasm -DCMAKE_TOOLCHAIN_FILE=/tmp/wasi-sdk/share/cmake/wasi-sdk.cmake -DWASI_SDK_PREFIX=/tmp/wasi-sdk -DCMAKE_BUILD_TYPE=Release -DRNNOISE_SHARED=OFF
+          cmake -S src/native -B artifacts/build/wasi-wasm -DCMAKE_TOOLCHAIN_FILE=/tmp/wasi-sdk/share/cmake/wasi-sdk.cmake -DWASI_SDK_PREFIX=/tmp/wasi-sdk -DCMAKE_BUILD_TYPE=Release -DOPUS_SHARED=OFF
           cmake --build artifacts/build/wasi-wasm -j
           mkdir -p artifacts/native/wasi-wasm/native
           cp artifacts/build/wasi-wasm/opus/libopus.a artifacts/native/wasi-wasm/native/

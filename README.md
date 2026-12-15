@@ -68,8 +68,11 @@ Notes and limitations:
   the `dnn/` tree, which is not vendored. The `opus_dred_*` bindings are
   excluded accordingly. Multistream and custom modes are included.
 - osx-x64 is built with intrinsics disabled (scalar path) because it is
-  cross-compiled from an ARM64 runner; other desktop RIDs use upstream's
-  default runtime CPU dispatch.
+  cross-compiled from an ARM64 runner. win-arm64/linux-arm64 also use the
+  scalar path: with intrinsics enabled, upstream's CMake pulls in
+  `dnn/arm/arm_dnn_map.c` RTCD sources, and the dnn/ tree is not vendored
+  (DNN features are disabled). Other desktop RIDs use upstream's default
+  runtime CPU dispatch.
 
 ## Building locally
 
