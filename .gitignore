@@ -1,0 +1,17 @@
+# Build outputs
+artifacts/
+bin/
+obj/
+
+# Local smoke-test apps
+smoke/
+
+# act
+.act-artifacts/
+
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+*.user
+.DS_Store

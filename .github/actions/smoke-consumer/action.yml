@@ -1,0 +1,64 @@
+name: Smoke-test the packed NuGet package
+description: Creates a throwaway console app referencing the locally packed Opus package for one RID and runs it. Expects VERSION env (package version) and the nuget-package artifact.
+
+inputs:
+  rid:
+    description: Runtime identifier to build and run for.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Download package artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: nuget-package
+        path: artifacts/package
+
+    - name: Create and run consumer app (${{ inputs.rid }})
+      shell: bash
+      env:
+        RID: ${{ inputs.rid }}
+      run: |
+        set -euo pipefail
+        PKG_SRC="$PWD/artifacts/package"
+        # Git Bash on Windows reports MSYS-style paths (/d/a/...) that Windows
+        # dotnet/NuGet cannot use as a local package source; convert to D:\... .
+        case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*|Windows_NT*) PKG_SRC="$(cygpath -w "$PKG_SRC")" ;; esac
+        rm -rf smoke && mkdir smoke && cd smoke
+        dotnet new console -n Smoke -f net8.0 --force >/dev/null
+        cd Smoke
+        cat > nuget.config <<EOF2
+        <?xml version="1.0" encoding="utf-8"?>
+        <configuration>
+          <packageSources>
+            <clear />
+            <add key="local" value="$PKG_SRC" />
+            <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+          </packageSources>
+        </configuration>
+        EOF2
+        cat > Program.cs <<'EOF3'
+        using System;
+        using Opus;
+        using var encoder = new Encoder(48000, 1);
+        using var decoder = new Decoder(48000, 1);
+        var pcm = new short[960];
+        for (int i = 0; i < pcm.Length; i++)
+        {
+            pcm[i] = (short)(Math.Sin(2.0 * Math.PI * 440.0 * i / 48000.0) * 16000.0);
+        }
+        byte[] packet = new byte[4096];
+        int written = encoder.Encode(pcm, packet);
+        var decoded = new short[960];
+        int samples = decoder.Decode(packet.AsSpan(0, written), decoded);
+        Console.WriteLine($"Version={OpusVersion.String} PacketBytes={written} Samples={samples}");
+        if (written <= 0 || samples != 960)
+        {
+            return 1;
+        }
+        return 0;
+        EOF3
+        VERSION_VALUE="${VERSION:?VERSION env must be set by the caller job}"
+        dotnet add package Opus --version "$VERSION_VALUE"
+        dotnet run -c Release -r "$RID"

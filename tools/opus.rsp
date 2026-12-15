@@ -1,0 +1,26 @@
+# ClangSharpPInvokeGenerator response file for libopus.
+# Regenerate with tools/generate-bindings.ps1 (Windows) or tools/generate-bindings.sh (Linux/macOS).
+--file=src/native/opus/include/opus.h
+--file=src/native/opus/include/opus_multistream.h
+--file=src/native/opus/include/opus_custom.h
+--file=src/native/opus/include/opus_projection.h
+--file=src/native/opus/include/opus_defines.h
+--language=c
+--library-path=opus
+--namespace=Opus.Native
+--method-class-name=NativeMethods
+--output=src/Opus/Native/NativeMethods.cs
+# Variadic ctl functions are excluded: C# __arglist P/Invoke is not a reliable
+# way to call C varargs on .NET Core. Encoder/Decoder expose typed ctl
+# wrappers instead (see Encoder.cs/Decoder.cs). DRED is excluded because it is
+# disabled in the vendored build (needs generated DNN weights).
+--exclude=opus_encoder_ctl
+--exclude=opus_decoder_ctl
+--exclude=opus_dred_decoder_ctl
+--exclude=opus_multistream_encoder_ctl
+--exclude=opus_multistream_decoder_ctl
+--exclude=opus_custom_encoder_ctl
+--exclude=opus_custom_decoder_ctl
+--exclude=opus_projection_encoder_ctl
+--exclude=opus_projection_decoder_ctl
+--exclude=opus_dred_*
